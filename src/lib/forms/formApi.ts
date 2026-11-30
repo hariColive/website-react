@@ -40,7 +40,7 @@ export function submitLeadCapture(values: LeadCaptureRequest) {
     customer_mobile: values.phone,
     ...(values.email ? { customer_email: values.email } : {}),
     leadSource: values.leadSource ?? "Colive Home Page",
-    LandingPageId: "1",
+    LandingPageId: values.landingPageId ?? "1",
     Mobile_Number_Validated: "false",
     redirectURL: values.redirectURL ?? "/?act=thankyou",
   });

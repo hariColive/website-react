@@ -42,6 +42,11 @@ GetPressCoverage: {
   service: "crm",
   path: "CRMapi/PropertyCRM/GetPressCoverage",
 },
+  GetSocialMediaPageImages: {
+    method: "POST",
+    service: "crm",
+    path: "CRMapi/PropertyCRM/GetSocialMediaPageImages",
+  },
   GetScheduleVisitDays: { method: "POST", service: "crm", path: "CRMapi/PropertyCRM/GetScheduleVisitDays" },
   // Home page place search
   GetSuggestionsBasedonSearch: { method: "POST", service: "crm", path: "CRMapi/PropertyCRM/GetSuggestionsBasedonSearch" },

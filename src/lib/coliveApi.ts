@@ -56,6 +56,23 @@ type EventListResponse = {
   Data?: EventItem[] | { EventList?: EventItem[] | null } | null;
 };
 
+export type SocialMediaCategory = {
+  CategoryId: number;
+  Category: string;
+};
+
+export type SocialMediaImage = {
+  ImageId: number;
+  Url: string;
+  CategoryId: number;
+  ImgPath: string;
+};
+
+type SocialMediaResponse = {
+  Categories?: SocialMediaCategory[] | null;
+  Images?: SocialMediaImage[] | null;
+};
+
 export function getSuggestions(searchQuery: string, signal?: AbortSignal) {
   return apiPost<Suggestions>("GetSuggestionsBasedonSearch", {
     PropertyModelTypeId: 1,
@@ -103,6 +120,19 @@ export async function getEventsDetails(
     [];
 
   return Array.isArray(list) ? list : [];
+}
+
+export async function getSocialMediaPageImages(signal?: AbortSignal) {
+  const result = await apiPost<SocialMediaResponse>(
+    "GetSocialMediaPageImages",
+    {},
+    signal,
+  );
+
+  return {
+    categories: result?.Categories ?? [],
+    images: result?.Images ?? [],
+  };
 }
 
 type PlaceDetails = {

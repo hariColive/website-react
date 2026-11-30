@@ -72,5 +72,6 @@ export interface LeadCaptureRequest {
   // gclid / utm_* values read from the page URL
   tracking: Record<string, string>;
   leadSource?: string;
+  landingPageId?: string;
   redirectURL?: string;
 }

@@ -7,8 +7,8 @@ export type ColiveEnv = "QA" | "LIVE";
 // form posts such as the home page lead form (see formEndpoints.ts)
 export type ColiveService = "crm" | "site";
 
- //export const COLIVE_ENV: ColiveEnv = "LIVE";
- export const COLIVE_ENV: ColiveEnv = "QA";
+ export const COLIVE_ENV: ColiveEnv = "LIVE";
+ //export const COLIVE_ENV: ColiveEnv = "QA";
 
 const BASE_URLS: Record<ColiveEnv, Record<ColiveService, string | undefined>> = {
   QA: {

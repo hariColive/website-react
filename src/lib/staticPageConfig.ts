@@ -21,6 +21,18 @@ import PrivacyPage from "@/components/staticpages/Privacy/PrivacyPage";
 import FaqPage from "@/components/staticpages/FAQ/FaqPage";
 import PressPage from "@/components/staticpages/press/PressPage";
 import LaunchPage from "@/components/staticpages/newlaunch/LaunchPage";
+import HandbookPage from "@/components/staticpages/handbook/HandbookPage";
+import SocialMediaPage from "@/components/staticpages/social/SocialMediaPage";
+import PromisesPage from "@/components/staticpages/promises/PromisesPage";
+import StylePage from "@/components/staticpages/promises/StylePage";
+import SafetyPage from "@/components/staticpages/promises/SafetyPage";
+import ServisePage from "@/components/staticpages/promises/ServisePage";
+import SavingsPage from "@/components/staticpages/promises/SavingsPage";
+import SmartPage from "@/components/staticpages/promises/SmartPage";
+import SocialPage from "@/components/staticpages/promises/SocialPage";
+import ReelsPage from "@/components/staticpages/reels/ReelsPage";
+import CsuitePage from "@/components/staticpages/csuite/CsuitePage";
+import ReferPage from "@/components/staticpages/refer/ReferPage";
 
 const staticPageConfig: Record<string, ComponentType> = {
   contactus: ContactUs,
@@ -45,6 +57,18 @@ const staticPageConfig: Record<string, ComponentType> = {
   "news-and-press-releases":PressPage,
   offers:Offers,
   newlaunch:LaunchPage,
+  handbook:HandbookPage,
+  socialmedia:SocialMediaPage,
+  promises:PromisesPage,
+  "promises/style":StylePage,
+  "promises/safety":SafetyPage,
+  "promises/service":ServisePage,
+  "promises/savings":SavingsPage,
+  "promises/smart":SmartPage,
+  "promises/social":SocialPage,
+  reels:ReelsPage,
+  csuites:CsuitePage,
+  "refer-and-earn":ReferPage,
 };
 
 export default staticPageConfig;

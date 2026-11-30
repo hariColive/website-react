@@ -1,15 +1,68 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
+import { submitLeadCapture } from "@/lib/forms/formApi";
+import type { LeadCaptureRequest } from "@/lib/forms/formTypes";
+import { LEAD_PHONE_PATTERN, LEAD_TRACKING_KEYS } from "@/lib/leadCapture";
 
 const BSTPage = () => {
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
   const [isThankYouModalOpen, setIsThankYouModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState("");
+  const submissionInProgress = useRef(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setIsThankYouModalOpen(params.get("act") === "thankyou");
   }, []);
+
+  const handleEnquirySubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submissionInProgress.current) return;
+
+    const formData = new FormData(event.currentTarget);
+    const name = String(formData.get("first_name") ?? "").trim();
+    const phone = String(formData.get("customer_mobile") ?? "").trim();
+    const email = String(formData.get("customer_email") ?? "").trim();
+    if (!name || !LEAD_PHONE_PATTERN.test(phone) || (email && !/^\S+@\S+\.\S+$/.test(email))) {
+      setSubmissionError("Please enter your name, a valid mobile number, and a valid email address if provided.");
+      return;
+    }
+
+    const query = new URLSearchParams(window.location.search);
+    const tracking = Object.fromEntries(LEAD_TRACKING_KEYS.map((key) => [key, query.get(key) ?? ""]));
+    const payload: LeadCaptureRequest = {
+      name,
+      phone,
+      email,
+      tracking,
+      leadSource: "Colive BST",
+      landingPageId: "64",
+      redirectURL: "/bst/?act=thankyou",
+    };
+
+    submissionInProgress.current = true;
+    setIsSubmitting(true);
+    setSubmissionError("");
+    try {
+      const response = await submitLeadCapture(payload);
+      if (!response.success) {
+        setSubmissionError(response.message || "We couldn't submit your enquiry. Please try again.");
+        return;
+      }
+
+      setIsApplyModalOpen(false);
+      setIsThankYouModalOpen(true);
+    } catch (error) {
+      console.error(error);
+      setSubmissionError("We couldn't submit your enquiry. Please try again.");
+    } finally {
+      submissionInProgress.current = false;
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <main className="-mt-[8%] overflow-x-hidden font-['Inter-Regular',sans-serif] text-[#212529]">
@@ -149,12 +202,12 @@ const BSTPage = () => {
                 <div className="px-[4%]">
                   <h2 className="px-[2%] pt-[4%] text-[23px] font-semibold">Enquire <span className="text-[#F2006C]">Now</span></h2>
                   <hr className="my-4 h-[3px] border-0 bg-black" />
-                  <form action="/api/Colive/SaveLeadDetails" method="post">
-                    <input className="mb-4 h-[45px] w-full border border-[#ccc] bg-white px-3" type="text" name="first_name" id="first_name" placeholder="Name*" />
-                    <div className="relative mb-4"><span className="absolute left-[25px] top-1/4">+91 |</span><input className="h-[45px] w-full border border-[#ccc] bg-white pl-[13%] pr-3" type="tel" name="customer_mobile" id="customer_mobile" pattern="[6789][0-9]{10}" placeholder="Mobile Number*" /></div>
-                    <input className="mb-4 h-[45px] w-full border border-[#ccc] bg-white px-3" type="email" name="customer_email" id="customer_email" pattern="[a-zA-Z0-9._%+-]+@[a-z0-9.-]+\\.[a-zA-Z]{2,4}" placeholder="Email" />
-                    <div className="mb-4 mt-4 text-center"><input className="w-full cursor-pointer rounded-[5px] bg-[#F2006C] py-[10px] text-white" type="submit" value="Submit" name="submit" />
-                      <input type="hidden" name="gclid" id="gclid" /><input type="hidden" name="utm_source" id="utm_source" /><input type="hidden" name="utm_medium" id="utm_medium" /><input type="hidden" name="utm_campaign" id="utm_campaign" /><input type="hidden" name="utm_content" id="utm_content" /><input type="hidden" name="utm_term" id="utm_term" /><input type="hidden" name="utm_keyword" id="utm_keyword" /><input type="hidden" name="leadSource" id="leadSource" value="Colive BST" /><input type="hidden" name="LandingPageId" id="LandingPageId" value="64" /><input type="hidden" name="Mobile_Number_Validated" id="Mobile_Number_Validated" value="false" /><input type="hidden" name="redirectURL" id="redirectURL" value="/bst/?act=thankyou" />
+                  <form onSubmit={handleEnquirySubmit}>
+                    <input className="mb-4 h-[45px] w-full border border-[#ccc] bg-white px-3" type="text" name="first_name" placeholder="Name*" autoComplete="name" required />
+                    <div className="relative mb-4"><span className="absolute left-[25px] top-1/4">+91 |</span><input className="h-[45px] w-full border border-[#ccc] bg-white pl-[13%] pr-3" type="tel" name="customer_mobile" pattern="[6-9][0-9]{9}" maxLength={10} inputMode="numeric" autoComplete="tel-national" placeholder="Mobile Number*" required /></div>
+                    <input className="mb-4 h-[45px] w-full border border-[#ccc] bg-white px-3" type="email" name="customer_email" placeholder="Email" autoComplete="email" />
+                    {submissionError && <p className="mb-3 text-sm text-red-600" role="alert">{submissionError}</p>}
+                    <div className="mb-4 mt-4 text-center"><button className="w-full cursor-pointer rounded-[5px] bg-[#F2006C] py-[10px] text-white disabled:cursor-wait disabled:opacity-70" type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>{isSubmitting ? "Submitting..." : "Submit"}</button>
                     </div>
                     <p className="my-5 text-center text-base font-semibold max-[768px]:text-xs max-[768px]:leading-[10px]">Need Assistance? Call at <a href="tel:7676000500" className="font-semibold text-[#F2006C]">7676 000 500</a></p>
                   </form>
@@ -173,12 +226,12 @@ const BSTPage = () => {
             <button type="button" aria-label="Close" onClick={() => setIsApplyModalOpen(false)} className="text-3xl leading-none">×</button>
           </div>
           <div className="p-6">
-            <form action="/api/Offers/LeadCapture" method="post" id="popupform" name="popupform">
-              <div className="mb-4"><label htmlFor="bst_first_name" className="mb-2 block">Name<sup className="text-red-600">*</sup></label><input className="mb-5 w-full rounded-[3px] border-0 bg-[#F4F4F4] px-3 py-3" type="text" name="first_name" id="bst_first_name" /></div>
-              <div className="relative mb-4"><label htmlFor="bst_customer_mobile" className="mb-2 block">Mobile Number<sup className="text-red-600">*</sup></label><span className="absolute left-[10px] top-[58%]">+91 |</span><input className="mb-5 w-full rounded-[3px] border-0 bg-[#F4F4F4] py-3 pl-[13%] pr-3" type="tel" name="customer_mobile" id="bst_customer_mobile" pattern="[6789][0-9]{10}" /></div>
-              <div className="mb-4"><label htmlFor="bst_customer_email" className="mb-2 block">E-mail</label><input className="mb-5 w-full rounded-[3px] border-0 bg-[#F4F4F4] px-3 py-3" type="email" name="customer_email" id="bst_customer_email" pattern="[a-zA-Z0-9._%+-]+@[a-z0-9.-]+\\.[a-zA-Z]{2,4}" /></div>
-              <div className="mb-4 mt-4 text-center"><input className="h-[50px] w-full cursor-pointer rounded-[3px] bg-[#F2006C] text-lg font-medium text-white" type="submit" value="Submit" name="submit" />
-                <input type="hidden" name="gclid" id="bst_gclid" /><input type="hidden" name="utm_source" id="bst_utm_source" /><input type="hidden" name="utm_medium" id="bst_utm_medium" /><input type="hidden" name="utm_campaign" id="bst_utm_campaign" /><input type="hidden" name="utm_content" id="bst_utm_content" /><input type="hidden" name="utm_term" id="bst_utm_term" /><input type="hidden" name="utm_keyword" id="bst_utm_keyword" /><input type="hidden" name="leadSource" id="bst_leadSource" value="Colive BST" /><input type="hidden" name="LandingPageId" id="bst_LandingPageId" value="64" /><input type="hidden" name="Mobile_Number_Validated" id="bst_Mobile_Number_Validated" value="false" /><input type="hidden" name="redirectURL" id="bst_redirectURL" value="/bst/?act=thankyou" />
+            <form onSubmit={handleEnquirySubmit}>
+              <div className="mb-4"><label htmlFor="bst_first_name" className="mb-2 block">Name<sup className="text-red-600">*</sup></label><input className="mb-5 w-full rounded-[3px] border-0 bg-[#F4F4F4] px-3 py-3" type="text" name="first_name" id="bst_first_name" autoComplete="name" required /></div>
+              <div className="relative mb-4"><label htmlFor="bst_customer_mobile" className="mb-2 block">Mobile Number<sup className="text-red-600">*</sup></label><span className="absolute left-[10px] top-[58%]">+91 |</span><input className="mb-5 w-full rounded-[3px] border-0 bg-[#F4F4F4] py-3 pl-[13%] pr-3" type="tel" name="customer_mobile" id="bst_customer_mobile" pattern="[6-9][0-9]{9}" maxLength={10} inputMode="numeric" autoComplete="tel-national" required /></div>
+              <div className="mb-4"><label htmlFor="bst_customer_email" className="mb-2 block">E-mail</label><input className="mb-5 w-full rounded-[3px] border-0 bg-[#F4F4F4] px-3 py-3" type="email" name="customer_email" id="bst_customer_email" autoComplete="email" /></div>
+              {submissionError && <p className="mb-3 text-sm text-red-600" role="alert">{submissionError}</p>}
+              <div className="mb-4 mt-4 text-center"><button className="h-[50px] w-full cursor-pointer rounded-[3px] bg-[#F2006C] text-lg font-medium text-white disabled:cursor-wait disabled:opacity-70" type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>{isSubmitting ? "Submitting..." : "Submit"}</button>
               </div>
             </form>
           </div>
